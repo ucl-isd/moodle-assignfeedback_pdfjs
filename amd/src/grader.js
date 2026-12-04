@@ -22,28 +22,20 @@
  * @author     Andrew Hancox <andrewdchancox@googlemail.com>
  */
 
-import $ from 'jquery';
 import ReviewPanelManager from 'mod_assign/grading_review_panel';
 import {haschanges, saveall} from 'local_pdfjs/viewpdf';
 
-/** Events the grader triggers on the document to save the grading form, by the Save buttons or its prompts. */
-const SAVEEVENTS = ['save-changes', 'save-and-show-next'];
-
 /**
- * Handle a document event before any handler that is already registered for it.
+ * Buttons that save the grading form: the grader's Save buttons, and the Save button of its prompt about unsaved changes.
  *
- * The grader saves its form as soon as one of its save events is triggered, and its handlers are registered
- * before ours, so ours must be moved to the front to save the annotations first.
- *
- * @param {String} eventname
- * @param {Function} handler
+ * The grader saves as soon as one is clicked, so their clicks are caught before the grader's handlers to save the
+ * annotations first.
  */
-const handlefirst = (eventname, handler) => {
-    $(document).on(eventname, handler);
-
-    const handlers = $._data(document, 'events')[eventname];
-    handlers.splice(handlers.delegateCount, 0, handlers.pop());
-};
+const SAVEBUTTONS = [
+    '[data-region="grade-actions-panel"] [name="savechanges"]',
+    '[data-region="grade-actions-panel"] [name="saveandshownext"]',
+    '.modal [data-action="save"]',
+].join(', ');
 
 /**
  * Set up the annotator for one user's grading form.
@@ -68,74 +60,76 @@ export const init = (pdfitemid, draftelement) => {
         form?.querySelector('#fitem_id_assignfeedback_pdfjs')?.classList.add('d-none');
     }
 
-    // Tell the grader's unsaved changes check about unsaved annotations, which aren't in the form.
+    // Tell the grader's unsaved changes check about unsaved annotations, which aren't in the form. It checks when the
+    // marker clicks or changes something to move to another user, so keep this up to date just before then.
+    let changed = null;
     if (form) {
-        const changed = document.createElement('input');
+        changed = document.createElement('input');
         changed.type = 'hidden';
         changed.name = draftelement + '_changed';
         changed.value = '0';
         form.appendChild(changed);
-        $(form).on('save-form-state', () => {
-            changed.value = haschanges(pdfitemid) ? '1' : '0';
-        });
     }
 
     // Save changed annotations to the draft area before the grader saves the grade, which saves the draft.
     let saving = false;
     let resuming = false;
 
-    /**
-     * Carry on with the grader's save once the annotations are saved, without saving them again.
-     *
-     * @param {String} eventname
-     * @param {Array} args
-     */
-    const resume = (eventname, args) => {
-        resuming = true;
-        try {
-            $(document).trigger(eventname, args);
-        } finally {
-            resuming = false;
+    const handler = (event) => {
+        if (!document.querySelector(selector)) {
+            // This user's form has gone, so another user's annotator handles this now.
+            document.removeEventListener('click', handler, true);
+            document.removeEventListener('change', handler, true);
+            return;
         }
-    };
-    SAVEEVENTS.forEach(eventname => {
-        const handler = (event, ...args) => {
-            if (!document.querySelector(selector)) {
-                // This user's form has gone, so another user's annotator handles saving now.
-                $(document).off(eventname, handler);
-                return;
-            }
 
-            if (resuming) {
-                // This is the grader's save, continuing once the annotations are saved.
-                return;
-            }
+        if (resuming) {
+            // This is the click being replayed once the annotations are saved.
+            return;
+        }
 
-            if (saving) {
-                // Ignore repeated clicks while the annotations are uploading.
-                event.stopImmediatePropagation();
-                return;
-            }
+        if (changed && haschanges(pdfitemid)) {
+            changed.value = '1';
+        }
 
-            if (!haschanges(pdfitemid)) {
-                return;
-            }
+        const button = event.type === 'click' ? event.target.closest(SAVEBUTTONS) : null;
+        if (!button) {
+            return;
+        }
 
-            event.stopImmediatePropagation();
-            saving = true;
-            saveall(pdfitemid)
-                .then(saved => {
-                    saving = false;
-                    if (saved) {
-                        resume(eventname, args);
+        if (saving) {
+            // Ignore repeated clicks while the annotations are uploading.
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+        }
+
+        if (!haschanges(pdfitemid)) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        saving = true;
+        saveall(pdfitemid)
+            .then(saved => {
+                saving = false;
+                if (saved) {
+                    resuming = true;
+                    try {
+                        button.click();
+                    } finally {
+                        resuming = false;
                     }
-                    return saved;
-                })
-                .catch(() => {
-                    saving = false;
-                });
-        };
+                }
+                return saved;
+            })
+            .catch(() => {
+                saving = false;
+            });
+    };
 
-        handlefirst(eventname, handler);
-    });
+    // Listen while the event is captured, so before the grader's own handlers.
+    document.addEventListener('click', handler, true);
+    document.addEventListener('change', handler, true);
 };

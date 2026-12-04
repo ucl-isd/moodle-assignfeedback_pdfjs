@@ -35,5 +35,4 @@ $string['enabled_help'] = 'If enabled, markers can annotate students\' PDF submi
 $string['pluginname'] = 'PDF.js annotation';
 $string['privacy:annotationspath'] = 'PDF annotations';
 $string['privacy:metadata:core_files'] = 'Annotated copies of students\' PDF submission files, stored by local_pdfjs against the grade they are feedback for.';
-$string['viewannotations'] = 'View annotations';
 $string['viewannotatedfiles'] = 'View annotations on {$a}';

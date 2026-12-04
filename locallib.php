@@ -25,7 +25,6 @@
 
 use local_pdfjs\local\lib;
 use local_pdfjs\output\pdf;
-use mod_assign\output\assign_header;
 
 /**
  * Lets markers annotate students' PDF submission files with pdf.js, as feedback.
@@ -142,82 +141,41 @@ class assign_feedback_pdfjs extends assign_feedback_plugin {
     }
 
     /**
-     * Link to the annotations in the feedback summary.
+     * Link to the annotations, naming the files that were annotated.
      *
      * Only called when the feedback is visible to the user.
      *
      * @param stdClass $grade
-     * @param bool $showviewlink Set to false, as the summary has the link.
+     * @param bool $showviewlink Left false, as the link is the summary: assign's own link would embed the viewers.
      * @return string
      */
     public function view_summary(stdClass $grade, &$showviewlink) {
-        $showviewlink = false;
-
-        return $this->view($grade);
-    }
-
-    /**
-     * Link to the annotations, naming the files that were annotated.
-     *
-     * @param stdClass $grade
-     * @return string
-     */
-    public function view(stdClass $grade) {
         $filenames = $this->get_annotated_filenames($grade);
         if (!$filenames) {
             return '';
         }
 
-        return html_writer::link(
-            $this->get_view_url($grade),
-            get_string('viewannotatedfiles', 'assignfeedback_pdfjs', implode(', ', $filenames))
-        );
+        // The assignment's own page for a feedback plugin's full view, which checks the user can see the submission.
+        $url = new moodle_url('/mod/assign/view.php', [
+            'id' => $this->assignment->get_course_module()->id,
+            'action' => 'viewpluginassignfeedback',
+            'plugin' => $this->get_type(),
+            'gid' => $grade->id,
+        ]);
+
+        return html_writer::link($url, get_string('viewannotatedfiles', 'assignfeedback_pdfjs', implode(', ', $filenames)));
     }
 
     /**
-     * Show the annotations saved against a grade, read only.
+     * Read only viewers of the annotations saved against a grade, if the user may see them.
      *
-     * @param string $action
-     * @return string
-     */
-    public function view_page($action) {
-        if ($action !== 'viewannotations') {
-            throw new moodle_exception('invalidaction', 'error');
-        }
-
-        // Check access before the page starts, so errors are shown on their own.
-        $viewer = $this->render_annotations(required_param('gradeid', PARAM_INT));
-
-        $renderer = $this->assignment->get_renderer();
-        $o = $renderer->render(new assign_header(
-            $this->assignment->get_instance(),
-            $this->assignment->get_context(),
-            false,
-            $this->assignment->get_course_module()->id,
-            get_string('viewannotations', 'assignfeedback_pdfjs')
-        ));
-        $o .= $viewer;
-        $o .= $renderer->render_footer();
-
-        return $o;
-    }
-
-    /**
-     * Read only viewers of the annotations saved against a grade in this assignment, if the user may see them.
-     *
-     * @param int $gradeid
+     * @param stdClass $grade
      * @return string
      * @throws required_capability_exception If the user may not see them.
      */
-    public function render_annotations(int $gradeid): string {
-        global $DB, $OUTPUT;
+    public function view(stdClass $grade) {
+        global $OUTPUT;
 
-        $grade = $DB->get_record(
-            'assign_grades',
-            ['id' => $gradeid, 'assignment' => $this->assignment->get_instance()->id],
-            '*',
-            MUST_EXIST
-        );
         if (!$this->can_view_annotations($grade)) {
             throw new required_capability_exception($this->assignment->get_context(), 'mod/assign:view', 'nopermissions', '');
         }
@@ -309,23 +267,6 @@ class assign_feedback_pdfjs extends assign_feedback_plugin {
         }
 
         return $filenames;
-    }
-
-    /**
-     * The page showing the annotations saved against a grade.
-     *
-     * @param stdClass $grade
-     * @return moodle_url
-     */
-    private function get_view_url(stdClass $grade): moodle_url {
-        return new moodle_url('/mod/assign/view.php', [
-            'id' => $this->assignment->get_course_module()->id,
-            'action' => 'viewpluginpage',
-            'pluginsubtype' => 'assignfeedback',
-            'plugin' => 'pdfjs',
-            'pluginaction' => 'viewannotations',
-            'gradeid' => $grade->id,
-        ]);
     }
 
     /**

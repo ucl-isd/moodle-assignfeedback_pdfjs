@@ -76,6 +76,21 @@ Feature: Annotate PDF submissions in the grader
       | Save and show next |
 
   @javascript
+  Scenario: Annotations are saved when the marker saves from the unsaved changes prompt
+    Given I am on the "Test assignment name" Activity page logged in as teacher1
+    And I change window size to "large"
+    And I go to "Submitted for grading" "Test assignment name" activity advanced grading page
+    And I switch to the PDF viewer for "test_pdf.pdf" in the "[data-region='review-panel-content']" "css_element"
+    And I add the text annotation "Prompted note" to the PDF
+    And I switch to the main frame
+    When I click on "[data-action='next-user']" "css_element"
+    And I click on "Save and continue" "button" in the "Unsaved changes" "dialogue"
+    And I should see "The changes to the grade and feedback were saved"
+    And I click on "[data-action='previous-user']" "css_element"
+    And I switch to the PDF viewer for "test_pdf.pdf" in the "[data-region='review-panel-content']" "css_element"
+    Then "Prompted note" "text" should exist in the ".page[data-page-number='1'] .annotationLayer" "css_element"
+
+  @javascript
   Scenario: Annotations a marker hasn't saved with a grade are not shown to anyone else
     Given I am on the "Test assignment name" Activity page logged in as teacher1
     And I change window size to "large"

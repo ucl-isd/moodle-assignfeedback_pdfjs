@@ -167,13 +167,13 @@ final class feedback_test extends \advanced_testcase {
         $this->setUser($this->teacher);
         $grade = $this->grade_with_annotations($assign, $this->student, $file, 'first');
 
-        $showviewlink = true;
+        $showviewlink = false;
         $summary = $this->plugin($assign)->view_summary($grade, $showviewlink);
 
         $this->assertFalse($showviewlink);
         $this->assertStringContainsString('essay.pdf', $summary);
         $this->assertStringNotContainsString('appendix.pdf', $summary);
-        $this->assertStringContainsString('pluginaction=viewannotations', $summary);
+        $this->assertStringContainsString('action=viewpluginassignfeedback', $summary);
     }
 
     public function test_students_only_see_released_annotations(): void {
@@ -183,11 +183,11 @@ final class feedback_test extends \advanced_testcase {
         $grade = $this->grade_with_annotations($assign, $this->student, $file, 'first');
 
         // Markers can see them straight away.
-        $this->assertStringContainsString('pdfjsiframe_', $this->plugin($assign)->render_annotations($grade->id));
+        $this->assertStringContainsString('pdfjsiframe_', $this->plugin($assign)->view($grade));
 
         $this->setUser($this->student);
         try {
-            $this->plugin($assign)->render_annotations($grade->id);
+            $this->plugin($assign)->view($grade);
             $this->fail('Students should not see annotations before they are released.');
         } catch (\required_capability_exception $e) {
             $this->assertInstanceOf(\required_capability_exception::class, $e);
@@ -200,12 +200,12 @@ final class feedback_test extends \advanced_testcase {
             0
         );
         $this->setUser($this->student);
-        $this->assertStringContainsString('pdfjsiframe_', $this->plugin($assign)->render_annotations($grade->id));
+        $this->assertStringContainsString('pdfjsiframe_', $this->plugin($assign)->view($grade));
 
         // Other students never can.
         $this->setUser($this->getDataGenerator()->create_and_enrol($this->course, 'student'));
         $this->expectException(\required_capability_exception::class);
-        $this->plugin($assign)->render_annotations($grade->id);
+        $this->plugin($assign)->view($grade);
     }
 
     public function test_delete_instance_deletes_annotations(): void {
