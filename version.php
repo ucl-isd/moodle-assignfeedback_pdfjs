@@ -1,0 +1,36 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Version information.
+ *
+ * @package    assignfeedback_pdfjs
+ * @copyright  2026 onwards University College London {@link https://www.ucl.ac.uk/}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @author     Andrew Hancox <andrewdchancox@googlemail.com>
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$plugin->component = 'assignfeedback_pdfjs';
+$plugin->version = 2026120400;
+$plugin->requires = 2024100700;
+$plugin->maturity = MATURITY_ALPHA;
+$plugin->release = '0.1';
+$plugin->dependencies = [
+    // The version that keeps annotations in draft areas and can save them without submitting a form.
+    'local_pdfjs' => 2026120400,
+];

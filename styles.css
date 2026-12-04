@@ -1,0 +1,18 @@
+/* The annotator fills its viewers to its own height: most of the screen in the grading form, or the grader's review panel. */
+.assignfeedback_pdfjs {
+    height: 80vh;
+}
+
+/* The review panel is sized by the grader, but its content isn't, so make it fill the panel when it shows the annotator. */
+.path-mod-assign [data-region="review-panel-content"]:has(> .assignfeedback_pdfjs) {
+    height: 100%;
+}
+
+.path-mod-assign [data-region="review-panel-content"] > .assignfeedback_pdfjs {
+    height: 100%;
+    padding: 0.5rem;
+}
+
+.assignfeedback_pdfjs .tab-content {
+    min-height: 0;
+}
