@@ -75,6 +75,20 @@ export const init = (pdfitemid, draftelement) => {
     let saving = false;
     let resuming = false;
 
+    /**
+     * Click a save button again once the annotations are saved, letting the grader save the grade this time.
+     *
+     * @param {HTMLElement} button
+     */
+    const replay = (button) => {
+        resuming = true;
+        try {
+            button.click();
+        } finally {
+            resuming = false;
+        }
+    };
+
     const handler = (event) => {
         if (!document.querySelector(selector)) {
             // This user's form has gone, so another user's annotator handles this now.
@@ -115,12 +129,7 @@ export const init = (pdfitemid, draftelement) => {
             .then(saved => {
                 saving = false;
                 if (saved) {
-                    resuming = true;
-                    try {
-                        button.click();
-                    } finally {
-                        resuming = false;
-                    }
+                    replay(button);
                 }
                 return saved;
             })
