@@ -115,7 +115,7 @@ final class feedback_test extends \advanced_testcase {
         $plugin = $this->plugin($assign);
         $grade = $this->grade_with_annotations($assign, $this->student, $file, 'first');
 
-        $draftitemid = lib::prepare_draft(0, $assign->get_context(), $grade->id);
+        $draftitemid = lib::prepare_draft($assign->get_context(), $grade->id);
         $data = (object)[assign_feedback_pdfjs::DRAFT_ELEMENT => $draftitemid];
         $this->assertFalse($plugin->is_feedback_modified($grade, $data));
         $this->assertFalse($plugin->is_feedback_modified($grade, new stdClass()));
@@ -142,7 +142,7 @@ final class feedback_test extends \advanced_testcase {
         )));
 
         // Grading the group applies the same form data to each member, as assign::apply_grade_to_group() does.
-        $draftitemid = lib::prepare_draft(0, $assign->get_context());
+        $draftitemid = lib::prepare_draft($assign->get_context());
         lib::save_annotations($file, $draftitemid, $this->create_upload('team'), 4);
         foreach ([$this->student, $otherstudent] as $member) {
             $assign->testable_apply_grade_to_user(
@@ -300,7 +300,7 @@ final class feedback_test extends \advanced_testcase {
         stored_file $file,
         string $content
     ): stdClass {
-        $draftitemid = lib::prepare_draft(0, $assign->get_context());
+        $draftitemid = lib::prepare_draft($assign->get_context());
         lib::save_annotations($file, $draftitemid, $this->create_upload($content), strlen($content));
         $assign->testable_apply_grade_to_user(
             (object)['grade' => 50, assign_feedback_pdfjs::DRAFT_ELEMENT => $draftitemid],

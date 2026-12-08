@@ -71,11 +71,9 @@ class assign_feedback_pdfjs extends assign_feedback_plugin {
         // Keep the marker's draft area if the form is being shown again, e.g. after a validation error.
         $mform->addElement('hidden', self::DRAFT_ELEMENT);
         $mform->setType(self::DRAFT_ELEMENT, PARAM_INT);
-        $draftitemid = lib::prepare_draft(
-            (int)$mform->getElementValue(self::DRAFT_ELEMENT) ?: file_get_submitted_draft_itemid(self::DRAFT_ELEMENT),
-            $this->assignment->get_context(),
-            $grade->id ?? null
-        );
+        $draftitemid = (int)$mform->getElementValue(self::DRAFT_ELEMENT)
+            ?: file_get_submitted_draft_itemid(self::DRAFT_ELEMENT)
+            ?: lib::prepare_draft($this->assignment->get_context(), $grade->id ?? null);
         $mform->setDefault(self::DRAFT_ELEMENT, $draftitemid);
 
         $viewer = pdf::for_annotating(

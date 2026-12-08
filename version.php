@@ -26,11 +26,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'assignfeedback_pdfjs';
-$plugin->version = 2026120400;
+$plugin->version = 2026120800;
 $plugin->requires = 2024100700;
 $plugin->maturity = MATURITY_ALPHA;
 $plugin->release = '0.1';
 $plugin->dependencies = [
     // The version that keeps annotations in draft areas and can save them without submitting a form.
-    'local_pdfjs' => 2026120400,
+    'local_pdfjs' => 2026120800,
 ];
