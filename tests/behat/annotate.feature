@@ -112,6 +112,7 @@ Feature: Annotate PDF submissions in the grader
     # Annotate PDF is only offered when ghostscript is installed.
     Given ghostscript is installed
     And I am on the "Test assignment name" "assign activity editing" page logged in as teacher1
+    And I expand all fieldsets
     And I set the field "Annotate PDF" to "1"
     When I press "Save and display"
     Then I should see "PDF.js annotation and Annotate PDF can't both be enabled."
